@@ -1,0 +1,7 @@
+{
+  "repository": "redchamber-world/api-client-python",
+  "package": "redchamber-world-api-client",
+  "version": "1.1.0",
+  "digest": "sha256:2222af476dcb7b7cce26bf6a0982c94e6208ee43b6369c90e874b5556efd8932",
+  "about": "This repository is written by RedChamber World's release of its API client libraries. A change made here is replaced by the next release."
+}

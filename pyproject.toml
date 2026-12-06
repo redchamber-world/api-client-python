@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "redchamber-world-api-client"
+version = "1.1.0"
+description = "RedChamber World API client for Python"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "LicenseRef-RedChamber-World-API-Client-License"
+license-files = ["LICENSE"]
+authors = [{ name = "RedChamber Team" }]
+dependencies = [
+    "requests>=2.28.0",
+    "pydantic>=2.0.0",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+"Developer portal" = "https://redchamber.world/developer"
+
+[tool.setuptools.packages.find]
+include = ["redchamber_world_api_client*"]
+
+[tool.setuptools.package-data]
+redchamber_world_api_client = ["py.typed"]

@@ -1,0 +1,82 @@
+# Uploads one version of this repository's package to PyPI: the files of the release
+# v<version>, each held to the SHA256SUMS of the commit this run was started at — the commit
+# the version's tag named at that moment. Nothing is built here.
+# It runs only when it is started by hand for a version, at that version's tag, and its one job
+# waits for the approval of the environment "pypi" before any step runs. PyPI takes the upload
+# from this workflow of this repository and from nothing else (Trusted Publishing): no password
+# or token is stored.
+name: Publish to PyPI
+run-name: Publish ${{ inputs.version }} to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to upload: the release v<version> of this repository"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Upload the release's files to PyPI
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: The version is three plain numbers, and this run was started at its tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "not a version: three plain numbers are wanted, and nothing else"
+            exit 1
+          }
+          [ "$GITHUB_REF" = "refs/tags/v$VERSION" ] || {
+            echo "this run was not started at the tag v$VERSION: nothing is uploaded"
+            exit 1
+          }
+
+      # No `ref` is given: the checkout is then of the ref and the commit this run was started
+      # at, not of whatever the tag names when the job runs (so the action's own source reads
+      # at the commit named here). The step after it holds the tree to the run's commit
+      # whatever the action does: a tag moved after the start changes nothing this job reads.
+      - name: Check out the commit this run was started at
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tree is that commit's
+        run: |
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ] || {
+            echo "the tree checked out is not the commit this run was started at: nothing is uploaded"
+            exit 1
+          }
+
+      - name: Download the release's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --dir dist
+
+      - name: Each file is one SHA256SUMS names, with its sha256, and there is no other
+        run: |
+          cd dist
+          sha256sum --check --strict ../SHA256SUMS
+          named="$(sed -E 's/^[0-9a-f]{64}  //' ../SHA256SUMS | LC_ALL=C sort)"
+          held="$(ls -A1 | LC_ALL=C sort)"
+          [ "$named" = "$held" ] || {
+            echo "the release does not hold exactly the files SHA256SUMS names"
+            exit 1
+          }
+
+      # A file PyPI already holds is skipped: an upload that stopped between the two files is
+      # finished by a second run. What PyPI then holds is read back and compared by the release.
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+          skip-existing: true
