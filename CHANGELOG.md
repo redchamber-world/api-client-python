@@ -3,6 +3,38 @@
 Every version of the RedChamber World API client libraries. The three libraries — Python,
 JavaScript / TypeScript, Go — are released together and carry one version number.
 
+## 1.2.0
+
+- A new group of calls, `projects`, acts on your projects with a key that holds the scope
+  `projects:write`: upload a ZIP file, import it or a GitHub repository as a new project, check
+  either before it is imported, bring a GitHub repository's new changes into its project, bring
+  an uploaded ZIP file into a project as a new version of its files (`update_from_zip`: merged
+  with what was changed in Creator Studio, or in place of the project's files), check a
+  project, publish a release of it, list its releases and read one, send a release to the
+  review and make an approved one go live. An upload for an update names the project it will
+  update (`start_upload`'s `project_id`): its size is then held to the plan of that project's
+  owner, and an upload for an archived project is refused, as its update would be. A project
+  that follows a GitHub repository takes a ZIP file too: its pulls and its ZIP files are two
+  lines of copies merged into the same project. The same rules and the same review apply as in
+  Creator Studio. The key acts as you: it publishes the projects you own, reads and checks every
+  project you work on, and pulls, updates from a ZIP file, sends to the review and makes live
+  where your role in the project allows.
+- A call that sends a body takes it as the library's own type of it: a model (Python), an
+  interface (JavaScript / TypeScript), a struct (Go). A field you may leave out is left out when
+  you do not set it; in Go such a field is a pointer, so a `false`, `0` or `""` you set is sent.
+- An import, a check before an import, a pull and an update from a ZIP file run as jobs: their
+  call returns the job's id at once, and `get_job` returns the job until it is done or failed.
+  An upload not completed or another job of yours running fails the job, and so does a file
+  over a limit of your plan — a check lists it among its findings instead. A job that fails
+  `job_running` names in its error the import, check or update of yours that runs
+  (`running_job_id`), to read with `get_job`; it is null when that job has no id to read.
+- A refused call of the `projects` group names the platform's rule (`rule`). A check's findings
+  carry the line and the data of what they found, and a release carries the scan of its files —
+  each finding with its rule, its file and its line.
+- Every call of the `projects` group needs `projects:write` — reading a job, a check or the
+  releases too — and the key's owner to have verified their e-mail address and their age. A test
+  key cannot hold `projects:write`: use a live key.
+
 ## 1.1.0
 
 - A call returns typed data: the library's own models (Python), interfaces (JavaScript /

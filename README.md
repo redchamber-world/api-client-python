@@ -32,7 +32,7 @@ list_sales = client.store.list_sales()
 print(list_sales)
 ```
 
-A call returns one of the models of `redchamber_world_api_client/models.py`, built from the API's answer.
+A call returns one of the models of `redchamber_world_api_client/models.py`, built from the API's answer. A call that sends a body takes it as one of those models; a field left unset (`None`) is not sent.
 
 ## Authentication
 
@@ -43,6 +43,7 @@ Each call needs one of the key's scopes. The library's groups, as the API's desc
 - `client.worlds` — Your worlds, and public world search (worlds:read)
 - `client.assets` — Your asset library (content:read)
 - `client.store` — Your store listings (content:read) and sales (analytics:read)
+- `client.projects` — Import, check and publish your projects, and follow their releases (projects:write). Every call of the group needs that scope — reading a job, a check or the releases too — and the key's owner must have verified their e-mail address and age; a test key never holds it, so it is served to live keys only. The key acts as its owner: it imports new projects as theirs and publishes their own, reads and checks every project they work on, and pulls, updates from a ZIP file, sends to the review and makes live where their role in the project allows.
 
 ## Error Handling
 

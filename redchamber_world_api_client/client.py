@@ -10,6 +10,7 @@ from .exceptions import AuthenticationError, RateLimitError, RedChamberError, Va
 from .api.worlds import WorldsAPI
 from .api.assets import AssetsAPI
 from .api.store import StoreAPI
+from .api.projects import ProjectsAPI
 
 #: what the library's error says of an answer that is not of the type a method declares for it
 UNEXPECTED_ANSWER = "The API's answer is not what this version of the library expects"
@@ -50,13 +51,14 @@ class RedChamberClient:
         self.session.headers.update({
             "X-API-Key": api_key,
             "Content-Type": "application/json",
-            "User-Agent": "redchamber-python/1.1.0",
+            "User-Agent": "redchamber-python/1.2.0",
         })
 
         # Initialize API modules
         self.worlds = WorldsAPI(self)
         self.assets = AssetsAPI(self)
         self.store = StoreAPI(self)
+        self.projects = ProjectsAPI(self)
 
     def _request(
         self,
